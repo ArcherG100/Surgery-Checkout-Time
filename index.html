@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surgery Checkout Analytics - Tier 2 City Hospital</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .kpi-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .kpi-card h3 {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        
+        .kpi-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .kpi-unit {
+            color: #999;
+            font-size: 0.9em;
+        }
+        
+        .chart-section {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .chart-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .highlight-red { color: #dc3545; font-weight: bold; }
+        .highlight-yellow { color: #ffc107; font-weight: bold; }
+        .highlight-green { color: #28a745; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏥 Surgery Checkout Analytics</h1>
+            <p>In-Patient Discharge Performance | Tier 2 City Hospital, India</p>
+        </header>
+        
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <h3>Total Checkouts</h3>
+                <div class="kpi-value" id="totalCheckouts">150</div>
+                <div class="kpi-unit">patients</div>
+            </div>
+            
+            <div class="kpi-card">
+                <h3>Average Checkout Time</h3>
+                <div class="kpi-value" id="avgCheckout">4.2</div>
+                <div class="kpi-unit">hours</div>
+            </div>
+            
+            <div class="kpi-card">
+                <h3>Over Target (>4 hrs)</h3>
+                <div class="kpi-value" id="overTarget">68</div>
+                <div class="kpi-unit">patients</div>
+            </div>
+        </div>
+        
+        <div class="chart-section">
+            <h2>Checkout Process Bottleneck Analysis</h2>
+            <div class="chart-container">
+                <canvas id="bottleneckChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="chart-section">
+            <h2>Checkout Times by Surgery Type</h2>
+            <div class="chart-container">
+                <canvas id="surgeryChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <h2>Impact of Insurance Type on Checkout Speed</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Insurance Type</th>
+                        <th>Patient Count</th>
+                        <th>Avg Checkout Time</th>
+                        <th>Avg Billing Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Self-Pay</td>
+                        <td>48</td>
+                        <td class="highlight-red">5.2 hours</td>
+                        <td class="highlight-red">2.8 hours</td>
+                    </tr>
+                    <tr>
+                        <td>Government</td>
+                        <td>52</td>
+                        <td class="highlight-yellow">4.5 hours</td>
+                        <td class="highlight-yellow">2.2 hours</td>
+                    </tr>
+                    <tr>
+                        <td>Private</td>
+                        <td>50</td>
+                        <td class="highlight-green">3.1 hours</td>
+                        <td class="highlight-green">1.3 hours</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="chart-section">
+            <h2>Day of Week Analysis</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Checkout Count</th>
+                        <th>Average Checkout Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Monday</td>
+                        <td>28</td>
+                        <td class="highlight-red">4.8 hours</td>
+                    </tr>
+                    <tr>
+                        <td>Tuesday</td>
+                        <td>25</td>
+                        <td>4.1 hours</td>
+                    </tr>
+                    <tr>
+                        <td>Wednesday</td>
+                        <td>22</td>
+                        <td>3.9 hours</td>
+                    </tr>
+                    <tr>
+                        <td>Thursday</td>
+                        <td>24</td>
+                        <td>4.2 hours</td>
+                    </tr>
+                    <tr>
+                        <td>Friday</td>
+                        <td>21</td>
+                        <td class="highlight-red">4.9 hours</td>
+                    </tr>
+                    <tr>
+                        <td>Saturday</td>
+                        <td>18</td>
+                        <td class="highlight-green">3.3 hours</td>
+                    </tr>
+                    <tr>
+                        <td>Sunday</td>
+                        <td>12</td>
+                        <td class="highlight-green">3.1 hours</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Bottleneck Chart - Shows which stage takes longest
+        const bottleneckCtx = document.getElementById('bottleneckChart').getContext('2d');
+        new Chart(bottleneckCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Doctor Clearance', 'Billing Process', 'Pharmacy', 'Final Documentation'],
+                datasets: [{
+                    label: 'Average Time (minutes)',
+                    data: [95, 125, 68, 42],
+                    backgroundColor: [
+                        'rgba(255, 193, 7, 0.7)',
+                        'rgba(220, 53, 69, 0.7)',
+                        'rgba(255, 193, 7, 0.7)',
+                        'rgba(40, 167, 69, 0.7)'
+                    ],
+                    borderColor: [
+                        '#ffc107',
+                        '#dc3545',
+                        '#ffc107',
+                        '#28a745'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    title: {
+                        display: true,
+                        text: 'Billing Process is the Primary Bottleneck'
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Minutes'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Surgery Type Chart
+        const surgeryCtx = document.getElementById('surgeryChart').getContext('2d');
+        new Chart(surgeryCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Orthopedic Surgery', 'Gallbladder Removal', 'Appendectomy', 'Hernia Repair', 'Minor Surgery'],
+                datasets: [{
+                    label: 'Average Checkout Time (hours)',
+                    data: [4.8, 4.3, 4.1, 3.9, 3.5],
+                    backgroundColor: 'rgba(102, 126, 234, 0.7)',
+                    borderColor: '#667eea',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Hours'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
